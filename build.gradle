@@ -6,7 +6,7 @@ plugins {
     id 'jacoco'
 }
 
-group = 'com.sellerdashboard'
+group = 'com.hackerrank.challenge'
 version = '1.0.0-SNAPSHOT'
 
 java {
@@ -65,9 +65,9 @@ openApiGenerate {
     library = 'spring-boot'
     inputSpec = "$rootDir/src/main/resources/openapi/seller-dashboard-api.yaml"
     outputDir = "$buildDir/generated/openapi"
-    apiPackage = 'com.sellerdashboard.rest.api'
-    modelPackage = 'com.sellerdashboard.model'
-    invokerPackage = 'com.sellerdashboard.rest'
+    apiPackage = 'com.hackerrank.challenge.rest.api'
+    modelPackage = 'com.hackerrank.challenge.model'
+    invokerPackage = 'com.hackerrank.challenge.rest'
     configOptions = [
             useSpringBoot3              : 'true',
             interfaceOnly               : 'true',

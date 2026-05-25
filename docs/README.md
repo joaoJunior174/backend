@@ -1,4 +1,4 @@
-# Seller Dashboard — Documentação
+﻿# Seller Dashboard — Documentação
 
 API REST **OpenAPI-first** para o painel do seller: pedidos (modelo Magento 2.x), catálogos/produtos N:N, perguntas com conversa, tokens de integração e importação CSV.
 
@@ -195,7 +195,7 @@ Execute **Login (seller)** antes das demais requisições.
 ## Estrutura do código
 
 ```
-src/main/java/com/sellerdashboard/
+src/main/java/com/hackerrank/challenge/
   controller/     # Implementam *Api geradas + ImportController
   service/
   repository/
