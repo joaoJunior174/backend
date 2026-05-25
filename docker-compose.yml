@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: seller_dashboard
+      POSTGRES_USER: seller
+      POSTGRES_PASSWORD: seller
+    ports:
+      - "5432:5432"
+    volumes:
+      - seller_pg_data:/var/lib/postgresql/data
+
+volumes:
+  seller_pg_data:

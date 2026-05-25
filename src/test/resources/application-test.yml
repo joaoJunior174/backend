@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:seller_dashboard_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+base:
+  path: /api/v1
+
+app:
+  jwt:
+    secret: test-secret-key-with-at-least-32-chars
+    expiration-ms: 3600000

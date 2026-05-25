@@ -1,0 +1,1138 @@
+openapi: 3.0.3
+info:
+  title: Seller Dashboard API
+  description: API REST para pedidos, perguntas, respostas, catálogo e produtos do seller.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Security
+  - name: Catalogs
+  - name: Products
+  - name: Orders
+  - name: Questions
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Autentica seller e retorna token JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Token gerado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /auth/token:
+    post:
+      tags: [Auth]
+      operationId: exchangeClientToken
+      summary: Autentica API client e retorna token JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientTokenRequest'
+      responses:
+        '200':
+          description: Token gerado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientTokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /security/clients:
+    get:
+      tags: [Security]
+      operationId: listApiClients
+      summary: Lista API clients do seller
+      responses:
+        '200':
+          description: Lista de clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApiClientResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Security]
+      operationId: createApiClient
+      summary: Cria API client (secret retornado uma única vez)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiClientCreateRequest'
+      responses:
+        '201':
+          description: Client criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiClientCreatedResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /security/clients/{clientId}:
+    delete:
+      tags: [Security]
+      operationId: deleteApiClient
+      summary: Remove API client
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Removido
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /catalogs:
+    get:
+      tags: [Catalogs]
+      operationId: listCatalogs
+      summary: Lista catálogos do seller autenticado
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
+        - name: name
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/CatalogStatus'
+      responses:
+        '200':
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Catalogs]
+      operationId: createCatalog
+      summary: Cria catálogo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogCreateRequest'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /catalogs/{catalogId}:
+    get:
+      tags: [Catalogs]
+      operationId: getCatalog
+      parameters:
+        - $ref: '#/components/parameters/CatalogIdPath'
+      responses:
+        '200':
+          description: Catálogo encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Catalogs]
+      operationId: updateCatalog
+      parameters:
+        - $ref: '#/components/parameters/CatalogIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogUpdateRequest'
+      responses:
+        '200':
+          description: Catálogo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Catalogs]
+      operationId: deleteCatalog
+      parameters:
+        - $ref: '#/components/parameters/CatalogIdPath'
+      responses:
+        '204':
+          description: Catálogo removido
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /products:
+    get:
+      tags: [Products]
+      operationId: listProducts
+      summary: Lista produtos do seller (independente de catálogo)
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
+        - name: sku
+          in: query
+          schema:
+            type: string
+        - name: name
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProductStatus'
+      responses:
+        '200':
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Products]
+      operationId: createProductStandalone
+      summary: Cria produto sem vínculo a catálogo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateRequest'
+      responses:
+        '201':
+          description: Produto criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /catalogs/{catalogId}/products:
+    get:
+      tags: [Products]
+      operationId: listProductsByCatalog
+      parameters:
+        - $ref: '#/components/parameters/CatalogIdPath'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
+        - name: sku
+          in: query
+          schema:
+            type: string
+        - name: name
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProductStatus'
+      responses:
+        '200':
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Catalogs]
+      operationId: assignProductsToCatalog
+      summary: Associa produtos existentes ao catálogo
+      parameters:
+        - $ref: '#/components/parameters/CatalogIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogProductAssignRequest'
+      responses:
+        '204':
+          description: Produtos associados
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /catalogs/{catalogId}/products/{productId}:
+    delete:
+      tags: [Catalogs]
+      operationId: unassignProductFromCatalog
+      summary: Remove associação produto-catálogo
+      parameters:
+        - $ref: '#/components/parameters/CatalogIdPath'
+        - $ref: '#/components/parameters/ProductIdPath'
+      responses:
+        '204':
+          description: Associação removida
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /products/{productId}:
+    get:
+      tags: [Products]
+      operationId: getProduct
+      parameters:
+        - $ref: '#/components/parameters/ProductIdPath'
+      responses:
+        '200':
+          description: Produto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Products]
+      operationId: updateProduct
+      parameters:
+        - $ref: '#/components/parameters/ProductIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdateRequest'
+      responses:
+        '200':
+          description: Produto atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Products]
+      operationId: deleteProduct
+      parameters:
+        - $ref: '#/components/parameters/ProductIdPath'
+      responses:
+        '204':
+          description: Produto removido
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders:
+    get:
+      tags: [Orders]
+      operationId: listOrders
+      summary: Lista pedidos do seller com filtros e paginação
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/OrderStatus'
+          style: form
+          explode: true
+        - name: state
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/OrderState'
+          style: form
+          explode: true
+        - name: incrementId
+          in: query
+          schema:
+            type: string
+        - name: buyerEmail
+          in: query
+          schema:
+            type: string
+        - name: createdFrom
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: createdTo
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Lista de pedidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      operationId: getOrder
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+      responses:
+        '200':
+          description: Detalhe do pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders/{orderId}/questions:
+    get:
+      tags: [Questions]
+      operationId: listQuestionsByOrder
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+        - $ref: '#/components/parameters/SortParam'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/QuestionStatus'
+        - name: problemType
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProblemType'
+      responses:
+        '200':
+          description: Lista de perguntas do pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionPageResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Questions]
+      operationId: createQuestion
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreateRequest'
+      responses:
+        '201':
+          description: Pergunta criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders/{orderId}/questions/resolve:
+    post:
+      tags: [Questions]
+      operationId: resolveOrderQuestions
+      summary: Marca como resolvidas todas as perguntas OPEN do pedido
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+      responses:
+        '200':
+          description: Perguntas resolvidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolveOrderQuestionsResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /questions/open:
+    get:
+      tags: [Questions]
+      operationId: listOpenQuestionsByPriority
+      summary: Lista perguntas OPEN ordenadas por prioridade do problemType
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/SizeParam'
+      responses:
+        '200':
+          description: Perguntas abertas por prioridade
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /questions/{questionId}/buyer-messages:
+    post:
+      tags: [Questions]
+      operationId: addBuyerMessage
+      summary: Nova mensagem do comprador na conversa (follow-up)
+      parameters:
+        - $ref: '#/components/parameters/QuestionIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuyerMessageCreateRequest'
+      responses:
+        '201':
+          description: Mensagem do comprador registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuyerMessageResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /questions/{questionId}/answers:
+    post:
+      tags: [Questions]
+      operationId: answerQuestion
+      parameters:
+        - $ref: '#/components/parameters/QuestionIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerCreateRequest'
+      responses:
+        '201':
+          description: Resposta registrada (pergunta permanece OPEN até resolução explícita)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnswerResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    SizeParam:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    SortParam:
+      name: sort
+      in: query
+      schema:
+        type: array
+        items:
+          type: string
+      style: form
+      explode: true
+    CatalogIdPath:
+      name: catalogId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ProductIdPath:
+      name: productId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    OrderIdPath:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    QuestionIdPath:
+      name: questionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    ValidationError:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Não autenticado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [status, error, message]
+      properties:
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          default: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+    OrderState:
+      type: string
+      enum: [new, pending_payment, processing, complete, closed, canceled, holded, payment_review]
+    OrderStatus:
+      type: string
+      enum: [pending, pending_payment, processing, complete, closed, canceled, holded, payment_review, fraud]
+    QuestionStatus:
+      type: string
+      enum: [OPEN, RESOLVED]
+    ProblemType:
+      type: string
+      enum: [PAYMENT_ISSUE, WRONG_ITEM, OVERCHARGE, PRODUCT_NOT_FOUND, OUT_OF_STOCK, OTHER]
+    ProductStatus:
+      type: string
+      enum: [ENABLED, DISABLED]
+    CatalogStatus:
+      type: string
+      enum: [ENABLED, DISABLED]
+    ApiScope:
+      type: string
+      enum: [BUYER_MESSAGING]
+      description: SELLER access is login-only (POST /auth/login), not an API client scope.
+    ClientTokenRequest:
+      type: object
+      required: [clientKey, clientSecret]
+      properties:
+        clientKey:
+          type: string
+        clientSecret:
+          type: string
+    ClientTokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          default: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        scopes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiScope'
+    ApiClientCreateRequest:
+      type: object
+      required: [name, scopes]
+      properties:
+        name:
+          type: string
+        scopes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiScope'
+    ApiClientResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        clientKey:
+          type: string
+        scopes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiScope'
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    ApiClientCreatedResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiClientResponse'
+        - type: object
+          properties:
+            clientSecret:
+              type: string
+              description: Returned only once at creation
+    CatalogProductAssignRequest:
+      type: object
+      required: [productIds]
+      properties:
+        productIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    Buyer:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+    OrderItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        sku:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+        rowTotal:
+          type: number
+    OrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        incrementId:
+          type: string
+        sellerId:
+          type: integer
+          format: int64
+        buyer:
+          $ref: '#/components/schemas/Buyer'
+        state:
+          $ref: '#/components/schemas/OrderState'
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalAmount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    OrderDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/OrderSummary'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderItem'
+    OrderPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    QuestionCreateRequest:
+      type: object
+      required: [buyerId, text, problemType]
+      properties:
+        productId:
+          type: integer
+          format: int64
+        buyerId:
+          type: string
+        text:
+          type: string
+          minLength: 1
+        problemType:
+          $ref: '#/components/schemas/ProblemType'
+    QuestionResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        orderId:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        buyerId:
+          type: string
+        text:
+          type: string
+        problemType:
+          $ref: '#/components/schemas/ProblemType'
+        priority:
+          type: integer
+        status:
+          $ref: '#/components/schemas/QuestionStatus'
+        createdAt:
+          type: string
+          format: date-time
+        answeredAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+        buyerMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/BuyerMessageResponse'
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerResponse'
+    QuestionPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    ResolveOrderQuestionsResponse:
+      type: object
+      properties:
+        orderId:
+          type: integer
+          format: int64
+        resolvedCount:
+          type: integer
+    BuyerMessageCreateRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+    BuyerMessageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        questionId:
+          type: integer
+          format: int64
+        buyerId:
+          type: string
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    AnswerCreateRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+    AnswerResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        questionId:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CatalogCreateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+    CatalogUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+    CatalogResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        sellerId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CatalogPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    ProductCreateRequest:
+      type: object
+      required: [sku, name, price]
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+    ProductUpdateRequest:
+      type: object
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+    ProductResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        catalogIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+        sellerId:
+          type: integer
+          format: int64
+        sku:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProductPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer

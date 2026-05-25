@@ -1,0 +1,350 @@
+{
+  "info": {
+    "name": "Seller Dashboard API",
+    "description": "API Magento-style: catálogos, produtos N:N, pedidos, perguntas, tokens de integração e import CSV.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (seller)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('accessToken', json.accessToken);",
+                  "pm.environment.set('sellerId', json.sellerId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Issue Client Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('clientAccessToken', json.accessToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientKey\": \"{{clientKey}}\",\n  \"clientSecret\": \"{{clientSecret}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "item": [
+        {
+          "name": "List API Clients",
+          "request": { "method": "GET", "url": "{{baseUrl}}/security/clients" }
+        },
+        {
+          "name": "Create API Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.environment.set('clientId', json.id);",
+                  "if (json.clientKey) pm.environment.set('clientKey', json.clientKey);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Integração Postman\",\n  \"scopes\": [\"BUYER_MESSAGING\"]\n}"
+            },
+            "url": "{{baseUrl}}/security/clients"
+          }
+        },
+        {
+          "name": "Delete API Client",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/security/clients/{{clientId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Catalogs",
+      "item": [
+        {
+          "name": "List Catalogs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/catalogs?page=0&size=20" }
+        },
+        {
+          "name": "Create Catalog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.environment.set('catalogId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Novo Catálogo\",\n  \"status\": \"ENABLED\"\n}"
+            },
+            "url": "{{baseUrl}}/catalogs"
+          }
+        },
+        {
+          "name": "Get Catalog",
+          "request": { "method": "GET", "url": "{{baseUrl}}/catalogs/{{catalogId}}" }
+        },
+        {
+          "name": "Update Catalog",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Catálogo Atualizado\",\n  \"status\": \"ENABLED\"\n}"
+            },
+            "url": "{{baseUrl}}/catalogs/{{catalogId}}"
+          }
+        },
+        {
+          "name": "Delete Catalog",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/catalogs/{{catalogId}}" }
+        },
+        {
+          "name": "Import Catalogs CSV",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "CSV: name,status",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/catalogs/import"
+          }
+        },
+        {
+          "name": "List Products in Catalog",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/catalogs/{{catalogId}}/products?page=0&size=100"
+          }
+        },
+        {
+          "name": "Assign Products to Catalog",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productIds\": [{{productId}}]\n}"
+            },
+            "url": "{{baseUrl}}/catalogs/{{catalogId}}/products"
+          }
+        },
+        {
+          "name": "Unassign Product from Catalog",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/catalogs/{{catalogId}}/products/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List All Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products?page=0&size=100" }
+        },
+        {
+          "name": "Create Product (standalone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.environment.set('productId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SKU-POSTMAN-01\",\n  \"name\": \"Produto Postman\",\n  \"description\": \"Criado via Postman\",\n  \"price\": 150.00,\n  \"status\": \"ENABLED\"\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "Get Product",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productId}}" }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SKU-POSTMAN-01\",\n  \"name\": \"Produto Postman\",\n  \"description\": \"Atualizado\",\n  \"price\": 199.90,\n  \"status\": \"ENABLED\"\n}"
+            },
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/products/{{productId}}" }
+        },
+        {
+          "name": "Import Products CSV",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "CSV: sku,name,price,status,description,catalog_ids",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/products/import"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders?page=0&size=20&sort=createdAt,desc"
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": { "method": "GET", "url": "{{baseUrl}}/orders/{{orderId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Questions",
+      "item": [
+        {
+          "name": "List Open by Priority",
+          "request": { "method": "GET", "url": "{{baseUrl}}/questions/open?page=0&size=20" }
+        },
+        {
+          "name": "List by Order",
+          "request": { "method": "GET", "url": "{{baseUrl}}/orders/{{orderId}}/questions" }
+        },
+        {
+          "name": "Create Question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) pm.environment.set('questionId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerId\": \"buyer-postman\",\n  \"text\": \"Pergunta via Postman\",\n  \"problemType\": \"PAYMENT_ISSUE\"\n}"
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/questions"
+          }
+        },
+        {
+          "name": "Add Buyer Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Nova mensagem do comprador\"\n}" },
+            "url": "{{baseUrl}}/questions/{{questionId}}/buyer-messages"
+          }
+        },
+        {
+          "name": "Answer Question",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Resposta do seller\"\n}" },
+            "url": "{{baseUrl}}/questions/{{questionId}}/answers"
+          }
+        },
+        {
+          "name": "Resolve Order Questions",
+          "request": { "method": "POST", "url": "{{baseUrl}}/orders/{{orderId}}/questions/resolve" }
+        }
+      ]
+    }
+  ]
+}

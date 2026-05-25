@@ -1,0 +1,49 @@
+# Gradle / build
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.sts4-cache/
+.factorypath
+out/
+bin/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+
+# Cypress (quality_tests)
+quality_tests/cypress/node_modules/
+quality_tests/cypress/cypress.env.json
+quality_tests/cypress/cypress/videos/
+quality_tests/cypress/cypress/screenshots/
+quality_tests/cypress/cypress/downloads/
+
+# Node (se houver scripts na raiz do backend)
+node_modules/
