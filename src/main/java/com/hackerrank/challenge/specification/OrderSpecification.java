@@ -21,6 +21,7 @@ public final class OrderSpecification {
             List<OrderState> states,
             String incrementId,
             String buyerEmail,
+            String buyer,
             LocalDateTime createdFrom,
             LocalDateTime createdTo) {
 
@@ -39,6 +40,13 @@ public final class OrderSpecification {
             }
             if (buyerEmail != null && !buyerEmail.isBlank()) {
                 predicates.add(cb.like(cb.lower(root.get("customerEmail")), "%" + buyerEmail.toLowerCase() + "%"));
+            }
+            if (buyer != null && !buyer.isBlank()) {
+                String pattern = "%" + buyer.toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("customerEmail")), pattern),
+                        cb.like(cb.lower(root.get("customerFirstname")), pattern),
+                        cb.like(cb.lower(root.get("customerLastname")), pattern)));
             }
             if (createdFrom != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), createdFrom));

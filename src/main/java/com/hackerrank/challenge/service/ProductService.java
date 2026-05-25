@@ -121,7 +121,11 @@ public class ProductService {
         if (!catalogProductRepository.existsByCatalogIdAndProductId(catalogId, productId)) {
             throw new ResourceNotFoundException("Product is not assigned to catalog");
         }
-        catalogProductRepository.deleteByCatalogIdAndProductId(catalogId, productId);
+        int deleted = catalogProductRepository.deleteByCatalogIdAndProductId(catalogId, productId);
+        if (deleted == 0) {
+            throw new ResourceNotFoundException("Product is not assigned to catalog");
+        }
+        catalogProductRepository.flush();
         log.info("Product unassigned from catalog: catalogId={}, productId={}, sellerId={}",
                 catalogId, productId, sellerId);
     }

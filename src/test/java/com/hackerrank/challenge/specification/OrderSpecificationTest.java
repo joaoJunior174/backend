@@ -20,6 +20,7 @@ class OrderSpecificationTest {
                 null,
                 null,
                 null,
+                null,
                 null);
         assertThat(spec).isNotNull();
     }

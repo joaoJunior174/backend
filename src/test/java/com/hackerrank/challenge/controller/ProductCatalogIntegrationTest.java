@@ -88,6 +88,11 @@ class ProductCatalogIntegrationTest {
                         .header("Authorization", "Bearer " + sellerToken))
                 .andExpect(status().isNoContent());
 
+        mockMvc.perform(get("/api/v1/catalogs/" + catalogId + "/products")
+                        .header("Authorization", "Bearer " + sellerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(0));
+
         mockMvc.perform(get("/api/v1/products/" + productId)
                         .header("Authorization", "Bearer " + sellerToken))
                 .andExpect(status().isOk())

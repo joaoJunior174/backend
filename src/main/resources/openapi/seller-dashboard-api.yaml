@@ -427,6 +427,11 @@ paths:
           in: query
           schema:
             type: string
+        - name: buyer
+          in: query
+          description: Filtra por nome ou e-mail do comprador (contém, case-insensitive)
+          schema:
+            type: string
         - name: createdFrom
           in: query
           schema:

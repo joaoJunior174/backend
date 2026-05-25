@@ -36,6 +36,7 @@ public class OrderService {
             List<com.hackerrank.challenge.model.OrderState> states,
             String incrementId,
             String buyerEmail,
+            String buyer,
             LocalDateTime createdFrom,
             LocalDateTime createdTo,
             Pageable pageable) {
@@ -44,7 +45,8 @@ public class OrderService {
         List<OrderState> domainStates = enumConverter.toDomainOrderStates(states);
 
         Page<SalesOrder> page = salesOrderRepository.findAll(
-                OrderSpecification.withFilter(sellerId, domainStatuses, domainStates, incrementId, buyerEmail, createdFrom, createdTo),
+                OrderSpecification.withFilter(
+                        sellerId, domainStatuses, domainStates, incrementId, buyerEmail, buyer, createdFrom, createdTo),
                 pageable);
 
         return PageResponses.map(page, orderMapper::toSummary, pageSetter());

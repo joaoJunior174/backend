@@ -32,6 +32,7 @@ public class OrderController implements OrdersApi {
             List<OrderState> state,
             String incrementId,
             String buyerEmail,
+            String buyer,
             LocalDateTime createdFrom,
             LocalDateTime createdTo) {
         return ResponseEntity.ok(orderService.list(
@@ -40,6 +41,7 @@ public class OrderController implements OrdersApi {
                 state,
                 incrementId,
                 buyerEmail,
+                buyer,
                 createdFrom,
                 createdTo,
                 PageableUtils.of(page, size, sort)));

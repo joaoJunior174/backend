@@ -14,15 +14,15 @@ public interface CatalogProductRepository extends JpaRepository<CatalogProduct, 
 
     boolean existsByCatalogIdAndProductId(Long catalogId, Long productId);
 
-    @Modifying(clearAutomatically = true)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM CatalogProduct cp WHERE cp.catalogId = :catalogId AND cp.productId = :productId")
-    void deleteByCatalogIdAndProductId(@Param("catalogId") Long catalogId, @Param("productId") Long productId);
+    int deleteByCatalogIdAndProductId(@Param("catalogId") Long catalogId, @Param("productId") Long productId);
 
-    @Modifying(clearAutomatically = true)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM CatalogProduct cp WHERE cp.catalogId = :catalogId")
     void deleteByCatalogId(@Param("catalogId") Long catalogId);
 
-    @Modifying(clearAutomatically = true)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM CatalogProduct cp WHERE cp.productId = :productId")
     void deleteByProductId(@Param("productId") Long productId);
 
